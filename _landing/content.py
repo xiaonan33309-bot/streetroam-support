@@ -328,11 +328,38 @@ C["es-419"] = {k: _latam(v) for k, v in C["es"].items()}
 C["es-419"]["lang"] = "es-419"
 ORDER = ["", "ja", "zh-hans", "zh-hant", "ko", "fr", "de", "es", "es-419", "it", "pt-br", "pt-pt"]
 
-# The high-detail model came to all App Store users with this version.
+# The high-detail model is offered to TestFlight testers only (no "appStore" in the model manifest).
+# When it opens to App Store users, set MODEL_OPEN = True and check that VERSION is the first version that gets it.
+MODEL_OPEN = False
 VERSION = {"en": "Needs app version 2.10 or later.", "ja": "アプリのバージョン 2.10 以降が必要です。", "zh-Hans": "需要 App 2.10 或更高版本。",
            "zh-Hant": "需要 App 2.10 或更新版本。", "ko": "앱 버전 2.10 이상이 필요합니다.", "fr": "Version 2.10 de l’app ou ultérieure requise.",
            "de": "Benötigt App-Version 2.10 oder neuer.", "es": "Requiere la versión 2.10 de la app o posterior.",
            "es-419": "Requiere la versión 2.10 de la app o posterior.", "it": "Richiede la versione 2.10 dell’app o successiva.",
            "pt-BR": "Requer a versão 2.10 do app ou posterior.", "pt-PT": "Requer a versão 2.10 da app ou posterior."}
+NOT_YET = {"en": "The high-detail model is still being tested and can’t be downloaded in the App Store version yet. For now, every iPhone draws with the built-in model, which has a simpler look.",
+           "ja": "高精細モデルは現在テスト中で、App Store 版ではまだダウンロードできません。今はどの iPhone でも、よりシンプルな絵柄の内蔵モデルで描きます。",
+           "zh-Hans": "高清模型仍在测试，App Store 版目前还不能下载。现在所有 iPhone 都使用内置模型，画面会简洁一些。",
+           "zh-Hant": "高畫質模型仍在測試，App Store 版目前還不能下載。現在所有 iPhone 都使用內建模型，畫面會簡潔一些。",
+           "ko": "고화질 모델은 아직 테스트 중이며 App Store 버전에서는 아직 내려받을 수 없습니다. 지금은 모든 iPhone에서 더 단순한 화풍의 내장 모델로 그립니다.",
+           "fr": "Le modèle haute précision est encore en test et n’est pas encore téléchargeable dans la version App Store. Pour l’instant, tous les iPhone utilisent le modèle intégré, au rendu plus simple.",
+           "de": "Das Detailmodell wird noch getestet und lässt sich in der App-Store-Version noch nicht laden. Bis dahin nutzen alle iPhones das eingebaute Modell mit schlichterem Look.",
+           "es": "El modelo de alto detalle sigue en pruebas y todavía no se puede descargar en la versión del App Store. Por ahora, todos los iPhone usan el modelo integrado, de aspecto más sencillo.",
+           "it": "Il modello ad alto dettaglio è ancora in prova e non si può ancora scaricare nella versione dell’App Store. Per ora tutti gli iPhone usano il modello integrato, dall’aspetto più semplice.",
+           "pt-BR": "O modelo de alto detalhe ainda está em testes e ainda não pode ser baixado na versão da App Store. Por enquanto, todos os iPhones usam o modelo integrado, de visual mais simples.",
+           "pt-PT": "O modelo de alto detalhe ainda está em testes e ainda não pode ser transferido na versão da App Store. Por agora, todos os iPhone usam o modelo integrado, de aspeto mais simples."}
+NOT_YET["es-419"] = NOT_YET["es"]
+DRAWN = {"en": "These pictures were drawn by the high-detail model.", "ja": "これらの絵は高精細モデルで描いたものです。", "zh-Hans": "这些图由高清模型绘制。",
+         "zh-Hant": "這些圖由高畫質模型繪製。", "ko": "이 그림들은 고화질 모델로 그렸습니다.", "fr": "Ces images ont été dessinées par le modèle haute précision.",
+         "de": "Diese Bilder hat das Detailmodell gezeichnet.", "es": "Estas imágenes las dibujó el modelo de alto detalle.",
+         "es-419": "Estas imágenes las dibujó el modelo de alto detalle.", "it": "Queste immagini sono state disegnate dal modello ad alto dettaglio.",
+         "pt-BR": "Estas imagens foram desenhadas pelo modelo de alto detalhe.", "pt-PT": "Estas imagens foram desenhadas pelo modelo de alto detalhe."}
+SOURCE = {"en": "Source photos", "ja": "元の写真", "zh-Hans": "原照片", "zh-Hant": "原照片", "ko": "원본 사진", "fr": "Photos d’origine", "de": "Originalfotos",
+          "es": "Fotos originales", "es-419": "Fotos originales", "it": "Foto originali", "pt-BR": "Fotos originais", "pt-PT": "Fotografias originais"}
 for _c in C.values():
-    _c["note"] += (" " if _c["font"] != "cjk" else "") + VERSION[_c["lang"]]
+    _gap = " " if _c["font"] != "cjk" else ""
+    if MODEL_OPEN:
+        _c["note"] += _gap + VERSION[_c["lang"]]
+    else:
+        _credit = _c["note"][_c["note"].index(SOURCE[_c["lang"]]):]
+        _c["note"] = _gap.join((DRAWN[_c["lang"]], NOT_YET[_c["lang"]], _credit))
+        _c["faq"] = [(q, a + _gap + NOT_YET[_c["lang"]]) if i == 1 else (q, a) for i, (q, a) in enumerate(_c["faq"])]
